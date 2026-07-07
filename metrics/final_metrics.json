@@ -1,0 +1,23 @@
+{
+  "model": "xgboost",
+  "best_params": {
+    "learning_rate": 0.2,
+    "max_depth": 8
+  },
+  "imbalance_strategy": "class_weight",
+  "accuracy": 0.972161480235492,
+  "precision": 0.9747312321970045,
+  "recall": 0.994748687171793,
+  "f1_score": 0.984638232700608,
+  "roc_auc": 0.9003275875045433,
+  "confusion_matrix": [
+    [
+      951,
+      275
+    ],
+    [
+      56,
+      10608
+    ]
+  ]
+}

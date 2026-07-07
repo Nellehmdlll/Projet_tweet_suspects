@@ -1,0 +1,46 @@
+# =========================================================
+# Paramètres centraux du pipeline DVC
+# Modifier ces valeurs et lancer `dvc repro` pour tout rejouer
+# =========================================================
+
+data:
+  raw_path: "data/raw/tweets_suspect.csv"
+  text_column: "message"
+  label_column: "label"
+  test_size: 0.2
+  random_state: 42
+
+preprocess:
+  lowercase: true
+  remove_urls: true
+  remove_special_chars: true
+  remove_stopwords: true
+  lemmatize: true
+  language: "english"        # nltk stopwords: "english" (adapter si tweets en français)
+
+features:
+  method: "tfidf"             # tfidf | count
+  max_features: 5000
+  ngram_min: 1
+  ngram_max: 2
+
+imbalance:
+  strategy: "class_weight"    # class_weight | smote | undersample | none
+
+models:
+  candidates:
+    - logistic_regression
+    - naive_bayes
+    - random_forest
+    - svm
+    - xgboost
+  cv_folds: 3
+  scoring: "f1"
+
+hyperparam_search:
+  method: "grid"               # grid | random
+  n_iter_random: 20             # si method = random
+
+deploy:
+  best_model_path: "models/best_model.joblib"
+  vectorizer_path: "models/vectorizer.joblib"

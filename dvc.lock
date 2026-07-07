@@ -1,0 +1,160 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python3 src/data/preprocess.py
+    deps:
+    - path: data/raw/tweets_suspect.csv
+      hash: md5
+      md5: 60e5f26c964cb0a766047fd993102170
+      size: 4695170
+    - path: src/data/preprocess.py
+      hash: md5
+      md5: 20af8b1030f59a0d5d9db48a671bb22f
+      size: 2837
+    - path: src/utils.py
+      hash: md5
+      md5: 5b356c17a73717833ce25c8d1e7f9ec4
+      size: 1131
+    params:
+      params.yaml:
+        data:
+          raw_path: data/raw/tweets_suspect.csv
+          text_column: message
+          label_column: label
+          test_size: 0.2
+          random_state: 42
+        preprocess:
+          lowercase: true
+          remove_urls: true
+          remove_special_chars: true
+          remove_stopwords: true
+          lemmatize: true
+          language: english
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 31d1bca3b5cedaff49155bb4b152e25b
+      size: 539979
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 7ac1c81277b8737f2d7e26226e87975f
+      size: 2170828
+  build_features:
+    cmd: python3 src/features/build_features.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 31d1bca3b5cedaff49155bb4b152e25b
+      size: 539979
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 7ac1c81277b8737f2d7e26226e87975f
+      size: 2170828
+    - path: src/features/build_features.py
+      hash: md5
+      md5: e80569f83ebd0b0ad15205be639097eb
+      size: 1596
+    params:
+      params.yaml:
+        features:
+          method: tfidf
+          max_features: 5000
+          ngram_min: 1
+          ngram_max: 2
+    outs:
+    - path: data/processed/X_test.npz
+      hash: md5
+      md5: 415d1e3b34a5401a8a6ff882b320b1ea
+      size: 715619
+    - path: data/processed/X_train.npz
+      hash: md5
+      md5: 0b758351e146bd76a0e654a31fb225b1
+      size: 2922565
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9faa72eade41a56cd8b716b324954a7d
+      size: 23786
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: eea19385ba65eb4f064ff41282863c4b
+      size: 95124
+    - path: models/vectorizer.joblib
+      hash: md5
+      md5: ce3bc2ea66a36393e30ec0f70e09da0e
+      size: 184656
+  train:
+    cmd: python3 src/models/train.py
+    deps:
+    - path: data/processed/X_train.npz
+      hash: md5
+      md5: 0b758351e146bd76a0e654a31fb225b1
+      size: 2922565
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: eea19385ba65eb4f064ff41282863c4b
+      size: 95124
+    - path: src/models/train.py
+      hash: md5
+      md5: d6f3f7301e27619d947dede679462d21
+      size: 6544
+    params:
+      params.yaml:
+        hyperparam_search:
+          method: grid
+          n_iter_random: 20
+        imbalance:
+          strategy: class_weight
+        models:
+          candidates:
+          - logistic_regression
+          - naive_bayes
+          - random_forest
+          - svm
+          - xgboost
+          cv_folds: 3
+          scoring: f1
+    outs:
+    - path: metrics/best_model_info.json
+      hash: md5
+      md5: 361ef30f8705c990c6bbab7641bd8705
+      size: 175
+    - path: metrics/model_comparison.csv
+      hash: md5
+      md5: 9622ee7a0ab1737e7dc985b18ab3830c
+      size: 327
+    - path: models/best_model.joblib
+      hash: md5
+      md5: fbfc70c35adc807178e25cc031da37f9
+      size: 209513
+  evaluate:
+    cmd: python3 src/models/evaluate.py
+    deps:
+    - path: data/processed/X_test.npz
+      hash: md5
+      md5: 415d1e3b34a5401a8a6ff882b320b1ea
+      size: 715619
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9faa72eade41a56cd8b716b324954a7d
+      size: 23786
+    - path: models/best_model.joblib
+      hash: md5
+      md5: fbfc70c35adc807178e25cc031da37f9
+      size: 209513
+    - path: src/models/evaluate.py
+      hash: md5
+      md5: 25cd379723e9e2fa921cc38147397216
+      size: 2975
+    outs:
+    - path: metrics/confusion_matrix.png
+      hash: md5
+      md5: 2e3227e1ac775a0919fe098fbff157de
+      size: 27389
+    - path: metrics/final_metrics.json
+      hash: md5
+      md5: 88e5332d19ca61ec15cf18e73e3c3bee
+      size: 395
+    - path: metrics/roc_curve.png
+      hash: md5
+      md5: fd55029862fc6275ea39d199b2f7cf07
+      size: 50409

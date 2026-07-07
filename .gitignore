@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+*.egg-info/
+.DS_Store
+
+# Les fichiers volumineux/générés sont gérés par DVC, pas par git directement
+/data/raw/tweets_suspect.csv
+/data/processed/
+/models/*.joblib
